@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Widget Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .content {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      line-height: 1.6;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1>Chat Widget Example</h1>
+    <p>This is an example page to test the chat widget. Look for the chat button in the bottom-right corner.</p>
+    <p>Click the button to open the chat window and try sending a message!</p>
+    <p>In demo mode (without API endpoint), you'll receive a mock response. Configure the API endpoint to connect with n8n.</p>
+  </div>
+
+  <!-- Include the chat widget -->
+  <script src="chat-widget.js"></script>
+  <script>
+    // Initialize the chat widget
+    ChatWidget.init({
+      // apiEndpoint: 'https://your-n8n-webhook-url.com/webhook', // Uncomment and add your n8n webhook URL
+      position: 'bottom-right',
+      primaryColor: '#007bff',
+      title: 'Chat with us',
+      placeholder: 'Type your message...',
+      welcomeMessage: 'Hello! How can I help you today?'
+    });
+  </script>
+</body>
+</html>
+
