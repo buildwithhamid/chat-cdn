@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Widget CDN Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .content {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      line-height: 1.6;
+      color: #666;
+    }
+    .code-block {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      border-left: 4px solid #007bff;
+      margin: 20px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1>Chat Widget CDN Example</h1>
+    <p>This example loads the chat widget from the jsDelivr CDN.</p>
+    
+    <div class="code-block">
+      &lt;script src="https://cdn.jsdelivr.net/gh/buildwithhamid/chat-cdn@main/chat-widget.js"&gt;&lt;/script&gt;
+    </div>
+    
+    <p>The chat widget should appear in the bottom-right corner. Click the button to open the chat window and try sending a message!</p>
+    <p>Configure the API endpoint to connect with your n8n webhook for real message handling.</p>
+  </div>
+
+  <!-- Load chat widget from CDN -->
+  <script src="https://cdn.jsdelivr.net/gh/buildwithhamid/chat-cdn@main/chat-widget.js"></script>
+  <script>
+    // Initialize the chat widget
+    ChatWidget.init({
+      // apiEndpoint: 'https://your-n8n-webhook-url.com/webhook', // Uncomment and add your n8n webhook URL
+      position: 'bottom-right',
+      primaryColor: '#007bff',
+      title: 'Chat with us',
+      placeholder: 'Type your message...',
+      welcomeMessage: 'Hello! How can I help you today?'
+    });
+  </script>
+</body>
+</html>
+
