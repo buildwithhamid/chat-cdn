@@ -75,9 +75,22 @@ ChatWidget.init({
 
 ## API Integration with n8n
 
-### Expected Request Format
+The widget is fully integrated with n8n webhooks. When a user sends a message:
 
-When a user sends a message, the widget sends a POST request to your configured `apiEndpoint` with the following payload:
+1. **Widget sends POST request** to your n8n webhook with the message
+2. **Shows typing indicator** while waiting for response
+3. **Receives JSON response** from your n8n workflow
+4. **Displays bot's response** to the user
+
+### Quick Setup
+
+1. Create a webhook in n8n (POST method, "Respond to Webhook" mode)
+2. Copy your webhook URL
+3. Add it to widget config: `apiEndpoint: 'https://your-n8n-instance.com/webhook/id'`
+
+### Request Format
+
+The widget sends this payload to your n8n webhook:
 
 ```json
 {
@@ -93,36 +106,27 @@ When a user sends a message, the widget sends a POST request to your configured 
 }
 ```
 
-### Expected Response Format
+In n8n, access the message with: `{{ $json.message }}`
 
-Your n8n webhook should return a JSON response with the bot's message:
+### Response Format
 
+Your n8n workflow should return a JSON response. The widget accepts multiple formats:
+
+**Format 1 (Recommended):**
 ```json
 {
   "message": "Bot's response message"
 }
 ```
 
-Alternatively, the widget will accept responses with any of these fields:
-- `message`
-- `response`
-- `text`
+**Also accepts:**
+- `{ "response": "..." }`
+- `{ "text": "..." }`
+- Plain string responses
 
-### n8n Workflow Example
+### Detailed Integration Guide
 
-1. Create a webhook node in n8n
-2. Set the webhook URL as your `apiEndpoint`
-3. Process the incoming message
-4. Return a JSON response with the `message` field
-
-Example n8n workflow response:
-
-```javascript
-// In n8n Code node or HTTP Response node
-return {
-  message: "Thanks for your message! We'll get back to you soon."
-};
-```
+For complete setup instructions, workflow examples, and troubleshooting, see **[N8N_INTEGRATION.md](./N8N_INTEGRATION.md)**
 
 ## Public API Methods
 

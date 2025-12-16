@@ -203,6 +203,47 @@
         padding: 0 4px;
       }
 
+      /* Typing Indicator */
+      .chat-widget-typing {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 16px;
+        background-color: white;
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        max-width: 75px;
+        align-self: flex-start;
+      }
+
+      .chat-widget-typing-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #999;
+        animation: typing 1.4s infinite ease-in-out;
+      }
+
+      .chat-widget-typing-dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+
+      .chat-widget-typing-dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+
+      @keyframes typing {
+        0%, 80%, 100% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
       /* Input Area */
       #chat-widget-input-area {
         padding: 16px;
@@ -457,36 +498,132 @@
     }
   }
 
-  // Send message to API
+  // Show typing indicator
+  function showTypingIndicator() {
+    const messagesArea = document.getElementById('chat-widget-messages');
+    if (!messagesArea) return null;
+
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'chat-widget-message bot';
+    typingDiv.id = 'chat-widget-typing-indicator';
+
+    const typingBubble = document.createElement('div');
+    typingBubble.className = 'chat-widget-typing';
+    
+    for (let i = 0; i < 3; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'chat-widget-typing-dot';
+      typingBubble.appendChild(dot);
+    }
+
+    typingDiv.appendChild(typingBubble);
+    messagesArea.appendChild(typingDiv);
+    scrollToBottom();
+
+    return typingDiv;
+  }
+
+  // Remove typing indicator
+  function removeTypingIndicator() {
+    const typingIndicator = document.getElementById('chat-widget-typing-indicator');
+    if (typingIndicator) {
+      typingIndicator.remove();
+    }
+  }
+
+  // Send message to n8n webhook API
   async function sendMessageToAPI(message) {
     if (!config.apiEndpoint) {
       throw new Error('API endpoint not configured');
     }
 
+    // Show typing indicator
+    const typingIndicator = showTypingIndicator();
+
     try {
+      // Prepare request payload for n8n webhook
+      const payload = {
+        message: message,
+        timestamp: new Date().toISOString(),
+        messages: messages // Send full conversation history for context
+      };
+
+      // Send POST request to n8n webhook
       const response = await fetch(config.apiEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json'
         },
-        body: JSON.stringify({
-          message: message,
-          timestamp: new Date().toISOString(),
-          messages: messages // Send message history if needed
-        })
+        body: JSON.stringify(payload)
       });
 
+      // Remove typing indicator
+      removeTypingIndicator();
+
+      // Check if response is OK
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
       }
 
+      // Parse JSON response from n8n
       const data = await response.json();
       
-      // Handle response (adjust based on your API structure)
-      const botMessage = data.message || data.response || data.text || 'Message received';
+      // Extract bot message from response
+      // n8n can return message in different formats, handle all common ones
+      let botMessage = null;
+      
+      if (typeof data === 'string') {
+        // If response is a plain string
+        botMessage = data;
+      } else if (data.message) {
+        // Standard format: { "message": "..." }
+        botMessage = data.message;
+      } else if (data.response) {
+        // Alternative format: { "response": "..." }
+        botMessage = data.response;
+      } else if (data.text) {
+        // Alternative format: { "text": "..." }
+        botMessage = data.text;
+      } else if (data.body && typeof data.body === 'string') {
+        // n8n sometimes wraps in body
+        botMessage = data.body;
+      } else if (Array.isArray(data) && data.length > 0) {
+        // If response is an array, take first item
+        botMessage = typeof data[0] === 'string' ? data[0] : JSON.stringify(data[0]);
+      } else if (data.data && data.data.message) {
+        // Nested format: { "data": { "message": "..." } }
+        botMessage = data.data.message;
+      }
+
+      // If no message found, use default or stringify the response
+      if (!botMessage) {
+        console.warn('Unexpected response format from n8n:', data);
+        botMessage = typeof data === 'object' ? JSON.stringify(data) : 'Message received';
+      }
+
+      // Display the bot's response
       receiveMessage(botMessage, 'bot');
+
     } catch (error) {
-      console.error('API Error:', error);
+      // Remove typing indicator on error
+      removeTypingIndicator();
+      
+      console.error('n8n Webhook Error:', error);
+      
+      // Show user-friendly error message
+      let errorMessage = 'Sorry, there was an error processing your message. Please try again.';
+      
+      if (error.message && error.message.includes('Failed to fetch')) {
+        errorMessage = 'Unable to connect to the server. Please check your internet connection.';
+      } else if (error.message && error.message.includes('404')) {
+        errorMessage = 'The webhook endpoint was not found. Please check your n8n webhook URL.';
+      } else if (error.message && error.message.includes('500')) {
+        errorMessage = 'Server error occurred. Please try again later.';
+      }
+      
+      receiveMessage(errorMessage, 'bot');
       throw error;
     }
   }

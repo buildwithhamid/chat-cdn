@@ -47,7 +47,8 @@
     </div>
     
     <p>The chat widget should appear in the bottom-right corner. Click the button to open the chat window and try sending a message!</p>
-    <p>Configure the API endpoint to connect with your n8n webhook for real message handling.</p>
+    <p><strong>To test with n8n webhook:</strong> Uncomment the <code>apiEndpoint</code> line below and add your n8n webhook URL.</p>
+    <p>See <code>N8N_INTEGRATION.md</code> for detailed setup instructions.</p>
   </div>
 
   <!-- Load chat widget from CDN -->
@@ -55,7 +56,9 @@
   <script>
     // Initialize the chat widget
     ChatWidget.init({
-      // apiEndpoint: 'https://your-n8n-webhook-url.com/webhook', // Uncomment and add your n8n webhook URL
+      // Uncomment and add your n8n webhook URL to enable real chat
+      // Example: apiEndpoint: 'https://your-n8n-instance.com/webhook/your-webhook-id',
+      
       position: 'bottom-right',
       primaryColor: '#007bff',
       title: 'Chat with us',
