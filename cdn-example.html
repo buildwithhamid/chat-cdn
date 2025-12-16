@@ -38,7 +38,7 @@
   </style>
 </head>
 <body>
-  <div class="content">
+  <!-- <div class="content">
     <h1>Chat Widget CDN Example</h1>
     <p>This example loads the chat widget from the jsDelivr CDN.</p>
     
@@ -49,10 +49,10 @@
     <p>The chat widget should appear in the bottom-right corner. Click the button to open the chat window and try sending a message!</p>
     <p><strong>To test with n8n webhook:</strong> Uncomment the <code>apiEndpoint</code> line below and add your n8n webhook URL.</p>
     <p>See <code>N8N_INTEGRATION.md</code> for detailed setup instructions.</p>
-  </div>
+  </div> -->
 
   <!-- Load chat widget from CDN -->
-  <script src="https://cdn.jsdelivr.net/gh/buildwithhamid/chat-cdn@main/chat-widget.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/buildwithhamid/chat-cdn@develop/chat-widget.js"></script>
   <script>
     // Initialize the chat widget
     ChatWidget.init({
@@ -65,6 +65,7 @@
       placeholder: 'Type your message...',
       welcomeMessage: 'Hello! How can I help you today?'
     });
+    console.log('ChatWidget initialized');
   </script>
 </body>
 </html>

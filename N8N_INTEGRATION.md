@@ -57,9 +57,21 @@ Your n8n workflow will receive a POST request with this payload:
 ```
 
 **Access the message in n8n:**
-- Current message: `{{ $json.message }}`
+
+To get the user's text message, use:
+```javascript
+{{ $json.message }}
+```
+
+**All available fields:**
+- Current message: `{{ $json.message }}` ⬅️ **Use this for user text**
 - Timestamp: `{{ $json.timestamp }}`
 - Full conversation history: `{{ $json.messages }}`
+- Latest message from array: `{{ $json.messages[0].text }}`
+
+> 💡 **Quick Tip:** The simplest way to get user text is `{{ $json.message }}`
+> 
+> See [ACCESS_USER_MESSAGE.md](./ACCESS_USER_MESSAGE.md) for detailed examples and use cases.
 
 ### Step 4: Return Response
 
